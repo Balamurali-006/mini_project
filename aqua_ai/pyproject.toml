@@ -1,0 +1,40 @@
+[project]
+name = "aqua-ai"
+version = "0.1.0"
+description = "Agentic NSF-Based Water Filter Quality Intelligence System"
+authors = [{ name = "AQUA-AI Team", email = "aqua@example.com" }]
+requires-python = ">=3.10,<3.14"
+dependencies = [
+    "crewai[tools]==1.13.0",
+    "python-docx==0.8.11",
+    "docling>=1.0.0",
+    "fastapi==0.104.1",
+    "uvicorn[standard]==0.24.0",
+    "streamlit==1.32.0",
+    "pandas==2.1.3",
+    "numpy==1.24.3",
+    "scikit-learn==1.3.2",
+    "xgboost==2.0.3",
+    "pydantic==2.5.0",
+    "python-dotenv==1.0.0",
+    "requests==2.31.0",
+    "PyPDF2==3.0.1"
+]
+
+[project.scripts]
+aqua_ai = "aqua_ai.main:run"
+run_crew = "aqua_ai.main:run"
+api = "aqua_ai.backend.main:app"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.crewai]
+type = "crew"

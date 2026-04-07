@@ -1,0 +1,95 @@
+document_extraction_task:
+  description: >
+    Parse and extract structured water quality data from the PDF test report.
+    Extract all parameters: chlorine reduction (%), lead reduction (%), arsenic (ppb),
+    microbial counts (CFU/mL), taste/odor scores, and any other relevant metrics.
+    Return a structured JSON with all extracted values and units.
+  expected_output: >
+    JSON document containing:
+    - report_id, date, lab_name, filter_model
+    - extracted_parameters: {chlorine_reduction_pct, lead_reduction_pct, arsenic_ppb, ...}
+    - data_quality_flags: [list of any missing or ambiguous fields]
+  agent: document_agent
+
+compliance_evaluation_task:
+  description: >
+    Evaluate the extracted water quality parameters against NSF 42 and NSF 53 standards.
+    NSF 42 requires: >= 50% chlorine reduction
+    NSF 53 requires: >= 90% lead reduction, arsenic < threshold, microbial reduction > threshold
+    Document pass/fail status for each standard and each parameter.
+  expected_output: >
+    Compliance report containing:
+    - nsf_42_status: PASS/FAIL
+    - nsf_53_status: PASS/FAIL
+    - failed_parameters: [list of parameters that failed]
+    - compliance_summary: detailed explanation
+  agent: compliance_agent
+
+fraud_detection_task:
+  description: >
+    Analyze the test report for signs of fraud or anomalies.
+    Check for duplicate reports using cosine similarity across the knowledge base.
+    Identify statistical outliers using anomaly detection algorithms.
+    Flag suspicious patterns such as: all parameters at exactly threshold, unrealistic improvements,
+    or test results that don't match known filter technology capabilities.
+  expected_output: >
+    Fraud detection report containing:
+    - fraud_score: 0-100 (0=trusted, 100=likely fraud)
+    - duplicate_matches: [list of similar reports if found]
+    - anomaly_flags: [list of suspicious patterns detected]
+    - risk_indicators: [specific reasons for fraud suspicion]
+  agent: fraud_agent
+
+risk_prediction_task:
+  description: >
+    Use machine learning to predict filter failure risk.
+    Analyze current test metrics against trained ML model to forecast performance degradation.
+    Consider factors: age of filter, maintenance history, stress indicators in current test.
+    Classify risk as: Safe (green), Moderate (yellow), High (red).
+  expected_output: >
+    Risk prediction containing:
+    - risk_classification: Safe/Moderate/High
+    - failure_probability: percentage
+    - degradation_timeline: estimated months until threshold violation
+    - contributing_factors: [list of factors driving the risk assessment]
+  agent: prediction_agent
+
+trust_score_task:
+  description: >
+    Synthesize all signals into a single trust score using the formula:
+    Trust Score = (Compliance × 0.5) + ((1 - Fraud Score/100) × 0.3) + (Prediction Confidence × 0.2)
+    Generate a score from 0-100 where higher is more trustworthy.
+  expected_output: >
+    Trust score report containing:
+    - trust_score: 0-100
+    - scoring_breakdown: {compliance_component, fraud_component, prediction_component}
+    - confidence_level: [High/Medium/Low]
+    - recommendation: Safe to Use / Monitor / Replace Filter
+  agent: trust_agent
+
+explanation_task:
+  description: >
+    Create a human-readable explanation of all findings for stakeholders.
+    Explain compliance status in simple terms, highlight any fraud concerns, summarize risk level,
+    and provide clear actionable recommendations. Avoid technical jargon unless necessary.
+  expected_output: >
+    Executive summary containing:
+    - overall_assessment: brief status
+    - key_findings: [3-5 main points]
+    - failed_standards: explanation of any NSF failures
+    - recommendations: specific actions to take
+    - trust_explanation: why the trust score is what it is
+  agent: explanation_agent
+
+memory_storage_task:
+  description: >
+    Store the complete analysis results in persistent storage for audit trail and historical comparison.
+    Record the original report, all extracted data, compliance status, fraud scores, risk prediction,
+    trust score, and explanations. Make historical data searchable by filter model, date, location.
+  expected_output: >
+    Storage confirmation containing:
+    - memory_id: unique identifier for this analysis
+    - storage_path: where the record is stored
+    - indexed_fields: [report_id, filter_model, date, location, trust_score]
+    - retrieval_url: how to access this record later
+  agent: memory_agent
